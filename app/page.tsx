@@ -46,6 +46,17 @@ const formatThaiDate = (value: string) => {
   if (!isIsoDate(value)) return "-";
   return new Intl.DateTimeFormat("th-TH", { day: "numeric", month: "short", year: "2-digit" }).format(new Date(`${value}T00:00:00`));
 };
+const dateAtProgress = (progress: number) => {
+  const timestamp = reportStart + (reportEnd - reportStart) * (clamp(progress) / 100);
+  return new Date(timestamp).toISOString().slice(0, 10);
+};
+const workDurationDays = (start: string, finish: string) => {
+  if (!isIsoDate(start) || !isIsoDate(finish)) return 0;
+  const startTime = new Date(`${start}T00:00:00Z`).getTime();
+  const finishTime = new Date(`${finish}T00:00:00Z`).getTime();
+  if (!Number.isFinite(startTime) || !Number.isFinite(finishTime) || finishTime < startTime) return 0;
+  return Math.floor((finishTime - startTime) / 86_400_000) + 1;
+};
 
 function Field({ label, value, onChange, suffix, type = "number" }: {
   label: string; value: string | number; onChange: (value: string) => void; suffix?: string; type?: string;
@@ -97,15 +108,21 @@ export default function Home() {
   const active = departments.find((d) => d.id === activeId) ?? departments[0];
   const totals = useMemo(() => {
     const budget = departments.reduce((sum, d) => sum + Number(d.budget || 0), 0);
-    const weightedProgress = departments.reduce(
-      (sum, d) => sum + clamp(d.actual) * Number(d.budget || 0),
+    const totalWorkDays = departments.reduce(
+      (sum, d) => sum + workDurationDays(d.start, d.finish),
       0,
     );
+    const totalActualDays = departments.reduce((sum, d) => {
+      const departmentDays = workDurationDays(d.start, d.finish);
+      return sum + departmentDays * (clamp(d.actual) / 100);
+    }, 0);
 
     return {
       budget,
       spent: departments.reduce((sum, d) => sum + Number(d.spent || 0), 0),
-      progress: budget > 0 ? Math.round(weightedProgress / budget) : 0,
+      progress: totalWorkDays > 0
+        ? Math.round((totalActualDays / totalWorkDays) * 100)
+        : 0,
     };
   }, [departments]);
 
@@ -242,11 +259,18 @@ export default function Home() {
               </div>
               <div className="table-head"><span>แผนก</span><span>ความคืบหน้างานและงบประมาณ</span><span>คาดว่าเสร็จ</span><span>งบที่ตั้ง</span><span>ใช้จริง</span></div>
               <div className="timeline">
-                <div className="overall"><span>%งานซ่อมสะสมรวมทุกแผนก</span><strong>{totals.progress}%</strong></div>
+                <div className="overall">
+                  <span>%งานซ่อมสะสมรวมทุกแผนก</span>
+                  <strong>{totals.progress}%</strong>
+                  <small>ประมาณ {formatThaiDate(dateAtProgress(totals.progress))}</small>
+                </div>
                 <div className="timeline-axis">
                   {reportMonths.map((month, index) => (
                     <div key={month} className="tick" style={{ left: `${index * 12.5}%` }}><b>{month}</b><i /></div>
                   ))}
+                  <div className="overall-date-point" style={{ left: `${totals.progress}%` }}>
+                    <i />
+                  </div>
                 </div>
               </div>
               <div className="rows">
@@ -256,23 +280,39 @@ export default function Home() {
                   return <div className="report-row" key={d.id}>
                     <div className="dept"><span>{d.icon}</span><strong>{d.name}<small>({d.english})</small></strong></div>
                     <div className="charts">
+                      <div className="overall-row-marker" aria-hidden="true">
+                        <i style={{ left: `${totals.progress}%` }} />
+                      </div>
                       <div className="chart-line work">
                         <label>งานซ่อม</label>
                         <div className="bar">
-                          <div className="schedule-bar" style={{ left: `${schedule.left}%`, width: `${schedule.width}%` }}>
-                            <div className="actual-bar" style={{ width: `${clamp(d.actual)}%` }} />
-                            <i className="actual-mark" style={{ left: `${clamp(d.actual)}%` }}><b>จริง {clamp(d.actual)}%</b></i>
-                            <i className="plan-mark" style={{ left: `${clamp(d.plan)}%` }}><b>แผน {clamp(d.plan)}%</b></i>
+                          <div className="work-stack" style={{ left: `${schedule.left}%`, width: `${schedule.width}%` }}>
+                            <div className="work-bar-row plan-row">
+                              <span style={{ width: `${clamp(d.plan)}%` }} />
+                              <b style={{ left: `${clamp(d.plan)}%` }}>งานตามแผน {clamp(d.plan)}%</b>
+                            </div>
+                            <div className="work-bar-row actual-row">
+                              <span style={{ width: `${clamp(d.actual)}%` }} />
+                              <b style={{ left: `${clamp(d.actual)}%` }}>งานที่เกิดจริง {clamp(d.actual)}%</b>
+                            </div>
+                            <i className="finish-mark">
+                              <b>คาดว่าเสร็จ {formatThaiDate(d.finish)}</b>
+                            </i>
                           </div>
                         </div>
                       </div>
                       <div className="chart-line budget">
                         <label>งบประมาณ</label>
                         <div className="budget-column">
-                          <div className="budget-readout">ใช้จริง {Math.round(spentPercent)}% · ตั้ง {d.budget.toFixed(2)} · ใช้จริง {d.spent.toFixed(2)} ลบ.</div>
                           <div className="budget-track">
                             <div className="budget-bar">
                               <div style={{ width: `${spentPercent}%` }} />
+                            </div>
+                            <div
+                              className={`budget-readout${spentPercent > 65 ? " align-left" : ""}`}
+                              style={{ left: `${spentPercent}%` }}
+                            >
+                              ใช้จริง {Math.round(spentPercent)}% · ตั้ง {d.budget.toFixed(2)} · ใช้จริง {d.spent.toFixed(2)} ลบ.
                             </div>
                           </div>
                         </div>
