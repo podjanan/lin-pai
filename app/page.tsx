@@ -241,6 +241,7 @@ export default function Home() {
                   <div className="orange"><span>งบที่ใช้จริงรวม</span><strong>{totals.spent.toFixed(2)}</strong><small>ล้านบาท</small></div>
                 </div>
               </div>
+              <div className="table-head"><span>แผนก</span><span>ความคืบหน้างานและงบประมาณ</span><span>คาดว่าเสร็จ</span><span>งบที่ตั้ง</span><span>ใช้จริง</span></div>
               <div className="timeline">
                 <div className="overall"><span>%งานซ่อมสะสมรวมทุกแผนก</span><strong>{totals.progress}%</strong></div>
                 <div className="timeline-axis">
@@ -249,7 +250,6 @@ export default function Home() {
                   ))}
                 </div>
               </div>
-              <div className="table-head"><span>แผนก</span><span>ความคืบหน้างานและงบประมาณ</span><span>คาดว่าเสร็จ</span><span>งบที่ตั้ง</span><span>ใช้จริง</span></div>
               <div className="rows">
                 {departments.map((d) => {
                   const schedule = schedulePosition(d);
@@ -269,11 +269,13 @@ export default function Home() {
                       </div>
                       <div className="chart-line budget">
                         <label>งบประมาณ</label>
-                        <div className="budget-track">
-                          <div className="budget-bar" style={{ width: `${budgetPercent}%` }}>
-                            <div style={{ width: `${Math.min(100, d.spent / Math.max(0.01, d.budget) * 100)}%` }} />
+                        <div className="budget-column">
+                          <div className="budget-readout">{Math.round(budgetPercent)}% · ตั้ง {d.budget.toFixed(2)} · ใช้จริง {d.spent.toFixed(2)} ลบ.</div>
+                          <div className="budget-track">
+                            <div className="budget-bar" style={{ width: `${budgetPercent}%` }}>
+                              <div style={{ width: `${Math.min(100, d.spent / Math.max(0.01, d.budget) * 100)}%` }} />
+                            </div>
                           </div>
-                          <span>{Math.round(budgetPercent)}% · ตั้ง {d.budget.toFixed(2)} · ใช้จริง {d.spent.toFixed(2)} ลบ.</span>
                         </div>
                       </div>
                     </div>
