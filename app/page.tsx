@@ -24,6 +24,8 @@ const seed: Department[] = [
   { id: 6, name: "แผนกไฟฟ้า", english: "Electrical", icon: "⚡", plan: 35, actual: 25, budget: 6, spent: 0.8, finish: "25 ก.ย. 69" },
 ];
 
+const departmentIcons = ["🏭", "🏗️", "⚙️", "⚗️", "📦", "⚡", "🔧", "🛠️", "🚰", "🔥", "🧪", "🧯", "🚚", "🏢", "🔩", "🪛"];
+
 const clamp = (n: number) => Math.max(0, Math.min(100, Number.isFinite(n) ? n : 0));
 
 function Field({ label, value, onChange, suffix, type = "number" }: {
@@ -148,6 +150,32 @@ export default function Home() {
               <div className="meta-grid">
                 <Field label="ชื่อแผนก" value={active.name} type="text" onChange={(v) => updateActive("name", v)} />
                 <Field label="ชื่อภาษาอังกฤษ" value={active.english} type="text" onChange={(v) => updateActive("english", v)} />
+              </div>
+              <div className="icon-field">
+                <span>ไอคอนแผนก</span>
+                <div className="icon-editor">
+                  <div className="icon-options" role="group" aria-label="เลือกไอคอนแผนก">
+                    {departmentIcons.map((icon) => (
+                      <button
+                        className={active.icon === icon ? "selected" : ""}
+                        key={icon}
+                        onClick={() => updateActive("icon", icon)}
+                        aria-label={`ใช้ไอคอน ${icon}`}
+                        aria-pressed={active.icon === icon}
+                      >
+                        {icon}
+                      </button>
+                    ))}
+                  </div>
+                  <label className="custom-icon">
+                    <span>หรือพิมพ์อีโมจิเอง</span>
+                    <input
+                      value={active.icon}
+                      onChange={(event) => updateActive("icon", event.target.value)}
+                      aria-label="อีโมจิไอคอนแผนก"
+                    />
+                  </label>
+                </div>
               </div>
               <div className="number-grid">
                 <Field label="% งานตามแผน" value={active.plan} suffix="%" onChange={(v) => updateActive("plan", v)} />

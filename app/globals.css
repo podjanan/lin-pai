@@ -49,6 +49,17 @@ button { cursor:pointer; }
 .big-icon { display:grid; place-items:center; width:44px; height:44px; border-radius:10px; background:#f1f4fa; font-size:24px; }
 .form-title h3 { font-size:16px; margin:0; }
 .form-title p { font-size:11px; color:var(--muted); margin:3px 0 0; }
+.icon-field { margin-bottom:16px; }
+.icon-field>span { display:block; margin-bottom:7px; color:#46536c; font-size:12px; font-weight:700; }
+.icon-editor { display:flex; gap:10px; align-items:stretch; }
+.icon-options { flex:1; display:grid; grid-template-columns:repeat(8, minmax(32px, 1fr)); gap:5px; padding:7px; border:1px solid #d7deea; border-radius:9px; background:#fbfcfe; }
+.icon-options button { min-width:32px; height:34px; padding:0; border:1px solid transparent; border-radius:7px; background:transparent; font-size:20px; line-height:1; }
+.icon-options button:hover { background:#edf3ff; }
+.icon-options button.selected { border-color:var(--blue); background:#eaf1ff; box-shadow:0 0 0 2px #0d50dc12; }
+.custom-icon { width:100px; display:flex; flex-direction:column; justify-content:space-between; gap:5px; }
+.custom-icon span { color:#667085; font-size:10px; font-weight:700; }
+.custom-icon input { width:100%; height:42px; border:1px solid #d7deea; border-radius:8px; background:#fff; text-align:center; font-size:22px; outline:none; }
+.custom-icon input:focus { border-color:var(--blue); box-shadow:0 0 0 3px #0d50dc17; }
 .delete { border:0; background:none; color:#d13c3c; font-size:12px; padding:4px 0; }
 .preview-pane { padding:24px; overflow:auto; min-width:0; }
 .preview-label { display:flex; justify-content:space-between; margin:0 auto 10px; max-width:1180px; font-size:12px; font-weight:800; color:#4c5a72; }
@@ -119,5 +130,8 @@ button { cursor:pointer; }
   .workspace { display:block; }
   .editor, .preview-pane { padding:18px 14px; }
   .meta-grid, .number-grid { grid-template-columns:1fr; gap:0; }
+  .icon-editor { flex-direction:column; }
+  .icon-options { grid-template-columns:repeat(8, 1fr); }
+  .custom-icon { width:100%; }
   .report-shell { max-height:720px; }
 }
