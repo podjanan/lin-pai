@@ -75,7 +75,7 @@ button { cursor:pointer; }
 .summary strong { font-size:25px; margin:2px 0; }
 .summary small { font-size:11px; font-weight:700; }
 .summary .orange { color:var(--orange); border-color:var(--orange); }
-.timeline { height:76px; position:relative; }
+.timeline { height:110px; position:relative; }
 .overall { position:absolute; top:6px; left:48%; transform:translateX(-50%); border:1px solid #d7dce5; border-radius:6px; padding:6px 20px; text-align:center; color:#c51212; background:#fff; z-index:2; }
 .overall span { display:block; font-size:10px; font-weight:700; }
 .overall strong { display:block; font-size:22px; line-height:1; margin-top:3px; }
