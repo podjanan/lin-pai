@@ -99,12 +99,26 @@ export default function Home() {
     }
   };
 
+  const resetData = () => {
+    const confirmed = window.confirm(
+      "ต้องการรีเซ็ตข้อมูลทั้งหมดกลับเป็นค่าเริ่มต้นใช่ไหม? การดำเนินการนี้ย้อนกลับไม่ได้",
+    );
+    if (!confirmed) return;
+
+    setDepartments(seed.map((department) => ({ ...department })));
+    setTitle("สรุปข้อมูลงบประมาณที่ตั้ง และเกิดจริง เปรียบเทียบกับ %งานซ่อม");
+    setDate("1 พ.ค. 69");
+    setActiveId(1);
+    localStorage.removeItem("repair-report-data");
+  };
+
   return (
     <main className={editing ? "app editing" : "app"}>
       <header className="topbar">
         <div className="brand"><span>R</span><div><strong>Repair Report</strong><small>สร้างรายงานจากข้อมูลของคุณ</small></div></div>
         <div className="top-actions">
           <span className="saved">● บันทึกอัตโนมัติแล้ว</span>
+          <button className="reset" onClick={resetData}>รีเซ็ตข้อมูล</button>
           <button className="ghost" onClick={() => setEditing((v) => !v)}>{editing ? "ซ่อนแผงข้อมูล" : "แก้ไขข้อมูล"}</button>
           <button className="primary" onClick={exportPng} disabled={exporting}>{exporting ? "กำลังสร้างรูป..." : "ดาวน์โหลด PNG"}</button>
         </div>
