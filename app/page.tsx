@@ -12,21 +12,40 @@ type Department = {
   actual: number;
   budget: number;
   spent: number;
+  start: string;
   finish: string;
 };
 
 const seed: Department[] = [
-  { id: 1, name: "แผนกผลิต", english: "Production", icon: "🏭", plan: 48, actual: 38, budget: 29, spent: 6, finish: "20 ต.ค. 69" },
-  { id: 2, name: "แผนกสาธารณูปโภค", english: "Utility", icon: "🏗️", plan: 40, actual: 30, budget: 20, spent: 4, finish: "15 ต.ค. 69" },
-  { id: 3, name: "แผนกซ่อมบำรุง", english: "Maintenance", icon: "⚙️", plan: 52, actual: 45, budget: 15, spent: 3.5, finish: "28 ต.ค. 69" },
-  { id: 4, name: "แผนก QA/QC", english: "QA/QC", icon: "⚗️", plan: 45, actual: 35, budget: 10, spent: 2, finish: "5 ต.ค. 69" },
-  { id: 5, name: "แผนกคลังสินค้า", english: "Warehouse", icon: "📦", plan: 30, actual: 20, budget: 8, spent: 1.3, finish: "10 พ.ย. 69" },
-  { id: 6, name: "แผนกไฟฟ้า", english: "Electrical", icon: "⚡", plan: 35, actual: 25, budget: 6, spent: 0.8, finish: "25 ก.ย. 69" },
+  { id: 1, name: "แผนกผลิต", english: "Production", icon: "🏭", plan: 48, actual: 38, budget: 29, spent: 6, start: "2026-04-10", finish: "2026-10-20" },
+  { id: 2, name: "แผนกสาธารณูปโภค", english: "Utility", icon: "🏗️", plan: 40, actual: 30, budget: 20, spent: 4, start: "2026-05-05", finish: "2026-10-15" },
+  { id: 3, name: "แผนกซ่อมบำรุง", english: "Maintenance", icon: "⚙️", plan: 52, actual: 45, budget: 15, spent: 3.5, start: "2026-05-10", finish: "2026-10-28" },
+  { id: 4, name: "แผนก QA/QC", english: "QA/QC", icon: "⚗️", plan: 45, actual: 35, budget: 10, spent: 2, start: "2026-05-10", finish: "2026-10-05" },
+  { id: 5, name: "แผนกคลังสินค้า", english: "Warehouse", icon: "📦", plan: 30, actual: 20, budget: 8, spent: 1.3, start: "2026-06-15", finish: "2026-11-10" },
+  { id: 6, name: "แผนกไฟฟ้า", english: "Electrical", icon: "⚡", plan: 35, actual: 25, budget: 6, spent: 0.8, start: "2026-05-20", finish: "2026-09-25" },
 ];
 
 const departmentIcons = ["🏭", "🏗️", "⚙️", "⚗️", "📦", "⚡", "🔧", "🛠️", "🚰", "🔥", "🧪", "🧯", "🚚", "🏢", "🔩", "🪛"];
+const reportMonths = ["เม.ย. 69", "พ.ค. 69", "มิ.ย. 69", "ก.ค. 69", "ส.ค. 69", "ก.ย. 69", "ต.ค. 69", "พ.ย. 69", "ธ.ค. 69"];
+const reportStart = new Date("2026-04-01T00:00:00").getTime();
+const reportEnd = new Date("2026-12-31T00:00:00").getTime();
 
 const clamp = (n: number) => Math.max(0, Math.min(100, Number.isFinite(n) ? n : 0));
+const isIsoDate = (value?: string) => Boolean(value && /^\d{4}-\d{2}-\d{2}$/.test(value));
+const datePosition = (value: string) => {
+  const timestamp = new Date(`${value}T00:00:00`).getTime();
+  if (!Number.isFinite(timestamp)) return 0;
+  return clamp(((timestamp - reportStart) / (reportEnd - reportStart)) * 100);
+};
+const schedulePosition = (department: Department) => {
+  const left = datePosition(department.start);
+  const end = Math.max(left, datePosition(department.finish));
+  return { left, width: Math.max(0.8, end - left) };
+};
+const formatThaiDate = (value: string) => {
+  if (!isIsoDate(value)) return "-";
+  return new Intl.DateTimeFormat("th-TH", { day: "numeric", month: "short", year: "2-digit" }).format(new Date(`${value}T00:00:00`));
+};
 
 function Field({ label, value, onChange, suffix, type = "number" }: {
   label: string; value: string | number; onChange: (value: string) => void; suffix?: string; type?: string;
@@ -56,7 +75,14 @@ export default function Home() {
     if (saved) {
       try {
         const parsed = JSON.parse(saved);
-        setDepartments(parsed.departments ?? seed);
+        setDepartments((parsed.departments ?? seed).map((department: Department) => {
+          const fallback = seed.find((item) => item.id === department.id);
+          return {
+            ...department,
+            start: isIsoDate(department.start) ? department.start : (fallback?.start ?? "2026-04-01"),
+            finish: isIsoDate(department.finish) ? department.finish : (fallback?.finish ?? "2026-12-31"),
+          };
+        }));
         setTitle(parsed.title ?? title);
         setDate(parsed.date ?? date);
       } catch {}
@@ -69,11 +95,20 @@ export default function Home() {
   }, [departments, title, date]);
 
   const active = departments.find((d) => d.id === activeId) ?? departments[0];
-  const totals = useMemo(() => ({
-    budget: departments.reduce((sum, d) => sum + Number(d.budget || 0), 0),
-    spent: departments.reduce((sum, d) => sum + Number(d.spent || 0), 0),
-    progress: Math.round(departments.reduce((sum, d) => sum + clamp(d.actual), 0) / Math.max(1, departments.length)),
-  }), [departments]);
+  const totals = useMemo(() => {
+    const budget = departments.reduce((sum, d) => sum + Number(d.budget || 0), 0);
+    const weightedProgress = departments.reduce(
+      (sum, d) => sum + clamp(d.actual) * Number(d.budget || 0),
+      0,
+    );
+
+    return {
+      budget,
+      maxBudget: departments.reduce((max, d) => Math.max(max, Number(d.budget || 0)), 0),
+      spent: departments.reduce((sum, d) => sum + Number(d.spent || 0), 0),
+      progress: budget > 0 ? Math.round(weightedProgress / budget) : 0,
+    };
+  }, [departments]);
 
   const updateActive = (key: keyof Department, value: string) => {
     setDepartments((list) => list.map((d) => d.id === active.id
@@ -83,7 +118,7 @@ export default function Home() {
 
   const addDepartment = () => {
     const next = Math.max(0, ...departments.map((d) => d.id)) + 1;
-    setDepartments((list) => [...list, { id: next, name: "แผนกใหม่", english: "Department", icon: "🔧", plan: 0, actual: 0, budget: 0, spent: 0, finish: "-" }]);
+    setDepartments((list) => [...list, { id: next, name: "แผนกใหม่", english: "Department", icon: "🔧", plan: 0, actual: 0, budget: 0, spent: 0, start: "2026-04-01", finish: "2026-12-31" }]);
     setActiveId(next);
   };
 
@@ -183,7 +218,10 @@ export default function Home() {
                 <Field label="งบประมาณที่ตั้ง" value={active.budget} suffix="ลบ." onChange={(v) => updateActive("budget", v)} />
                 <Field label="งบที่ใช้จริง" value={active.spent} suffix="ลบ." onChange={(v) => updateActive("spent", v)} />
               </div>
-              <Field label="คาดว่าเสร็จ (วันที่)" value={active.finish} type="text" onChange={(v) => updateActive("finish", v)} />
+              <div className="meta-grid">
+                <Field label="วันที่เริ่มต้น" value={active.start} type="date" onChange={(v) => updateActive("start", v)} />
+                <Field label="คาดว่าเสร็จ" value={active.finish} type="date" onChange={(v) => updateActive("finish", v)} />
+              </div>
               {departments.length > 1 && <button className="delete" onClick={() => {
                 setDepartments((list) => list.filter((d) => d.id !== active.id));
                 setActiveId(departments.find((d) => d.id !== active.id)?.id ?? 1);
@@ -205,35 +243,45 @@ export default function Home() {
               </div>
               <div className="timeline">
                 <div className="overall"><span>%งานซ่อมสะสมรวมทุกแผนก</span><strong>{totals.progress}%</strong></div>
-                {["Jun-69", "Jul-69", "Aug-69", "Sep-69", "Oct-69"].map((m, i) => <div key={m} className="tick" style={{ left: `${18 + i * 16}%` }}><b>{m}</b><i /><small>{i * 25}%</small></div>)}
+                <div className="timeline-axis">
+                  {reportMonths.map((month, index) => (
+                    <div key={month} className="tick" style={{ left: `${index * 12.5}%` }}><b>{month}</b><i /></div>
+                  ))}
+                </div>
               </div>
               <div className="table-head"><span>แผนก</span><span>ความคืบหน้างานและงบประมาณ</span><span>คาดว่าเสร็จ</span><span>งบที่ตั้ง</span><span>ใช้จริง</span></div>
               <div className="rows">
-                {departments.map((d) => (
-                  <div className="report-row" key={d.id}>
+                {departments.map((d) => {
+                  const schedule = schedulePosition(d);
+                  const budgetPercent = totals.maxBudget > 0 ? clamp((d.budget / totals.maxBudget) * 100) : 0;
+                  return <div className="report-row" key={d.id}>
                     <div className="dept"><span>{d.icon}</span><strong>{d.name}<small>({d.english})</small></strong></div>
                     <div className="charts">
                       <div className="chart-line work">
                         <label>งานซ่อม</label>
                         <div className="bar">
-                          <div className="actual-bar" style={{ width: `${clamp(d.actual)}%` }} />
-                          <i className="actual-mark" style={{ left: `${clamp(d.actual)}%` }}><b>จริง {clamp(d.actual)}%</b></i>
-                          <i className="plan-mark" style={{ left: `${clamp(d.plan)}%` }}><b>แผน {clamp(d.plan)}%</b></i>
+                          <div className="schedule-bar" style={{ left: `${schedule.left}%`, width: `${schedule.width}%` }}>
+                            <div className="actual-bar" style={{ width: `${clamp(d.actual)}%` }} />
+                            <i className="actual-mark" style={{ left: `${clamp(d.actual)}%` }}><b>จริง {clamp(d.actual)}%</b></i>
+                            <i className="plan-mark" style={{ left: `${clamp(d.plan)}%` }}><b>แผน {clamp(d.plan)}%</b></i>
+                          </div>
                         </div>
                       </div>
                       <div className="chart-line budget">
                         <label>งบประมาณ</label>
-                        <div className="budget-bar" style={{ width: `${Math.max(14, Math.min(100, d.budget / Math.max(1, totals.budget) * 220))}%` }}>
-                          <div style={{ width: `${Math.min(100, d.spent / Math.max(0.01, d.budget) * 100)}%` }}>ใช้จริง {d.spent.toFixed(2)}</div>
-                          <span>ที่ตั้ง {d.budget.toFixed(2)} ลบ.</span>
+                        <div className="budget-track">
+                          <div className="budget-bar" style={{ width: `${budgetPercent}%` }}>
+                            <div style={{ width: `${Math.min(100, d.spent / Math.max(0.01, d.budget) * 100)}%` }} />
+                          </div>
+                          <span>{Math.round(budgetPercent)}% · ตั้ง {d.budget.toFixed(2)} · ใช้จริง {d.spent.toFixed(2)} ลบ.</span>
                         </div>
                       </div>
                     </div>
-                    <div className="finish">{d.finish}</div>
+                    <div className="finish">{formatThaiDate(d.finish)}</div>
                     <div className="money">{d.budget.toFixed(2)}</div>
                     <div className="money spent">{d.spent.toFixed(2)}</div>
                   </div>
-                ))}
+                })}
               </div>
               <div className="legend"><span><i className="hatch" /> งานที่ทำได้จริงสะสม</span><span><i className="outline" /> งานซ่อมที่เหลือ</span><span><i className="blue-line" /> แผน %สะสม</span><span><i className="black-line" /> จริง %สะสม</span><span><i className="gray" /> งบประมาณที่ตั้ง</span><span><i className="dark" /> งบที่ใช้จริง</span></div>
               <p className="note">หมายเหตุ : ข้อมูลหน่วยเป็น ล้านบาท</p>
