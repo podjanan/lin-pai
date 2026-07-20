@@ -8,26 +8,26 @@
 [34m[1/5] analyze client references...[39m
 [2Ktransforming...✓ 131 modules transformed.
 rendering chunks...
-[32m✓ built in 273ms[39m
+[32m✓ built in 297ms[39m
 [34m[2/5] analyze server references...[39m
 [2Ktransforming...✓ 58 modules transformed.
 rendering chunks...
-[32m✓ built in 53ms[39m
+[32m✓ built in 56ms[39m
 [34m[3/5] build rsc environment...[39m
 [2Ktransforming...✓ 137 modules transformed.
 rendering chunks...
 computing gzip size...
-[32m✓ built in 318ms[39m
+[32m✓ built in 293ms[39m
 [34m[4/5] build client environment...[39m
 [2Ktransforming...✓ 66 modules transformed.
 rendering chunks...
 computing gzip size...
-[32m✓ built in 151ms[39m
+[32m✓ built in 158ms[39m
 [34m[5/5] build ssr environment...[39m
 [2Ktransforming...✓ 64 modules transformed.
 rendering chunks...
 computing gzip size...
-[32m✓ built in 152ms[39m
+[32m✓ built in 176ms[39m
 [0m
   Route (app)
   ─ ? /

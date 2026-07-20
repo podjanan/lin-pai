@@ -104,7 +104,6 @@ export default function Home() {
 
     return {
       budget,
-      maxBudget: departments.reduce((max, d) => Math.max(max, Number(d.budget || 0)), 0),
       spent: departments.reduce((sum, d) => sum + Number(d.spent || 0), 0),
       progress: budget > 0 ? Math.round(weightedProgress / budget) : 0,
     };
@@ -253,7 +252,7 @@ export default function Home() {
               <div className="rows">
                 {departments.map((d) => {
                   const schedule = schedulePosition(d);
-                  const budgetPercent = totals.maxBudget > 0 ? clamp((d.budget / totals.maxBudget) * 100) : 0;
+                  const spentPercent = d.budget > 0 ? clamp((d.spent / d.budget) * 100) : 0;
                   return <div className="report-row" key={d.id}>
                     <div className="dept"><span>{d.icon}</span><strong>{d.name}<small>({d.english})</small></strong></div>
                     <div className="charts">
@@ -270,10 +269,10 @@ export default function Home() {
                       <div className="chart-line budget">
                         <label>งบประมาณ</label>
                         <div className="budget-column">
-                          <div className="budget-readout">{Math.round(budgetPercent)}% · ตั้ง {d.budget.toFixed(2)} · ใช้จริง {d.spent.toFixed(2)} ลบ.</div>
+                          <div className="budget-readout">ใช้จริง {Math.round(spentPercent)}% · ตั้ง {d.budget.toFixed(2)} · ใช้จริง {d.spent.toFixed(2)} ลบ.</div>
                           <div className="budget-track">
-                            <div className="budget-bar" style={{ width: `${budgetPercent}%` }}>
-                              <div style={{ width: `${Math.min(100, d.spent / Math.max(0.01, d.budget) * 100)}%` }} />
+                            <div className="budget-bar">
+                              <div style={{ width: `${spentPercent}%` }} />
                             </div>
                           </div>
                         </div>

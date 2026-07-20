@@ -40,7 +40,7 @@ export default {
     "app/layout.tsx": {
       "js": [],
       "css": [
-        "/assets/index-C5e-Pl0o.css"
+        "/assets/index-Do9lHNA2.css"
       ]
     }
   }
