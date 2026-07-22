@@ -26,14 +26,29 @@ const seed: Department[] = [
 ];
 
 const departmentIcons = ["🏭", "🏗️", "⚙️", "⚗️", "📦", "⚡", "🔧", "🛠️", "🚰", "🔥", "🧪", "🧯", "🚚", "🏢", "🔩", "🪛"];
-const reportMonths = ["เม.ย. 69", "พ.ค. 69", "มิ.ย. 69", "ก.ค. 69", "ส.ค. 69", "ก.ย. 69", "ต.ค. 69", "พ.ย. 69", "ธ.ค. 69"];
-const reportStart = new Date("2026-04-01T00:00:00").getTime();
-const reportEnd = new Date("2026-12-31T00:00:00").getTime();
+const reportMonths = [
+  { label: "เม.ย. 69", date: "2026-04-01" },
+  { label: "พ.ค. 69", date: "2026-05-01" },
+  { label: "มิ.ย. 69", date: "2026-06-01" },
+  { label: "ก.ค. 69", date: "2026-07-01" },
+  { label: "ส.ค. 69", date: "2026-08-01" },
+  { label: "ก.ย. 69", date: "2026-09-01" },
+  { label: "ต.ค. 69", date: "2026-10-01" },
+  { label: "พ.ย. 69", date: "2026-11-01" },
+  { label: "ธ.ค. 69", date: "2026-12-01" },
+];
+const reportStart = Date.UTC(2026, 3, 1);
+const reportEnd = Date.UTC(2026, 11, 31);
 
 const clamp = (n: number) => Math.max(0, Math.min(100, Number.isFinite(n) ? n : 0));
 const isIsoDate = (value?: string) => Boolean(value && /^\d{4}-\d{2}-\d{2}$/.test(value));
+const isoDateTimestamp = (value: string) => {
+  if (!isIsoDate(value)) return Number.NaN;
+  const [year, month, day] = value.split("-").map(Number);
+  return Date.UTC(year, month - 1, day);
+};
 const datePosition = (value: string) => {
-  const timestamp = new Date(`${value}T00:00:00`).getTime();
+  const timestamp = isoDateTimestamp(value);
   if (!Number.isFinite(timestamp)) return 0;
   return clamp(((timestamp - reportStart) / (reportEnd - reportStart)) * 100);
 };
@@ -125,6 +140,10 @@ export default function Home() {
         : 0,
     };
   }, [departments]);
+  const maxBudget = useMemo(
+    () => Math.max(0, ...departments.map((department) => Number(department.budget) || 0)),
+    [departments],
+  );
 
   const updateActive = (key: keyof Department, value: string) => {
     setDepartments((list) => list.map((d) => d.id === active.id
@@ -265,8 +284,8 @@ export default function Home() {
                   <small>ประมาณ {formatThaiDate(dateAtProgress(totals.progress))}</small>
                 </div>
                 <div className="timeline-axis">
-                  {reportMonths.map((month, index) => (
-                    <div key={month} className="tick" style={{ left: `${index * 12.5}%` }}><b>{month}</b><i /></div>
+                  {reportMonths.map((month) => (
+                    <div key={month.date} className="tick" style={{ left: `${datePosition(month.date)}%` }}><b>{month.label}</b><i /></div>
                   ))}
                   <div className="overall-date-point" style={{ left: `${totals.progress}%` }}>
                     <i />
@@ -277,6 +296,7 @@ export default function Home() {
                 {departments.map((d) => {
                   const schedule = schedulePosition(d);
                   const spentPercent = d.budget > 0 ? clamp((d.spent / d.budget) * 100) : 0;
+                  const budgetPercent = maxBudget > 0 ? clamp((d.budget / maxBudget) * 100) : 0;
                   return <div className="report-row" key={d.id}>
                     <div className="dept"><span>{d.icon}</span><strong>{d.name}<small>({d.english})</small></strong></div>
                     <div className="charts">
@@ -305,12 +325,12 @@ export default function Home() {
                         <label>งบประมาณ</label>
                         <div className="budget-column">
                           <div className="budget-track">
-                            <div className="budget-bar">
+                            <div className="budget-bar" style={{ width: `${budgetPercent}%` }}>
                               <div style={{ width: `${spentPercent}%` }} />
                             </div>
                             <div
                               className={`budget-readout${spentPercent > 65 ? " align-left" : ""}`}
-                              style={{ left: `${spentPercent}%` }}
+                              style={{ left: `${budgetPercent * spentPercent / 100}%` }}
                             >
                               ใช้จริง {Math.round(spentPercent)}% · ตั้ง {d.budget.toFixed(2)} · ใช้จริง {d.spent.toFixed(2)} ลบ.
                             </div>
