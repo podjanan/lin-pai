@@ -91,7 +91,7 @@ button { cursor:pointer; }
 .overall-row-marker { position:absolute; z-index:4; top:0; bottom:0; left:70px; right:15px; pointer-events:none; }
 .overall-row-marker i { position:absolute; top:0; bottom:0; width:0; border-left:2px dashed #d62f2f; transform:translateX(-1px); }
 .chart-line { position:relative; z-index:1; display:grid; grid-template-columns:62px 1fr; align-items:center; font-size:9px; font-weight:700; }
-.chart-line>label { color:var(--blue); }
+.chart-line>label { color:#667085; }
 .bar { height:35px; position:relative; border-bottom:1px solid #b7c2d5; }
 .work-stack { position:absolute; top:0; height:34px; border:1.5px solid #17366d; background:#fff; }
 .work-bar-row { position:relative; height:16px; }
