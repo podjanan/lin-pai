@@ -271,12 +271,8 @@ export default function Home() {
             <div className="report" ref={reportRef}>
               <div className="report-head">
                 <div><h1>{title}</h1><p>ข้อมูล ณ วันที่ {date}</p></div>
-                <div className="summary">
-                  <div><span>งบประมาณรวมที่ตั้ง</span><strong>{totals.budget.toFixed(2)}</strong><small>ล้านบาท</small></div>
-                  <div className="orange"><span>งบที่ใช้จริงรวม</span><strong>{totals.spent.toFixed(2)}</strong><small>ล้านบาท</small></div>
-                </div>
               </div>
-              <div className="table-head"><span>แผนก</span><span>ความคืบหน้างานและงบประมาณ</span><span>คาดว่าเสร็จ</span><span>งบที่ตั้ง</span><span>ใช้จริง</span></div>
+              <div className="table-head"><span>แผนก</span><span>ความคืบหน้างานและงบประมาณ</span></div>
               <div className="timeline">
                 <div className="overall">
                   <span>%งานซ่อมสะสมรวมทุกแผนก</span>
@@ -298,7 +294,7 @@ export default function Home() {
                   const spentPercent = d.budget > 0 ? clamp((d.spent / d.budget) * 100) : 0;
                   const budgetPercent = maxBudget > 0 ? clamp((d.budget / maxBudget) * 100) : 0;
                   return <div className="report-row" key={d.id}>
-                    <div className="dept"><span>{d.icon}</span><strong>{d.name}<small>({d.english})</small></strong></div>
+                    <div className="dept"><span>{d.icon}</span><strong>{d.name}</strong></div>
                     <div className="charts">
                       <div className="overall-row-marker" aria-hidden="true">
                         <i style={{ left: `${totals.progress}%` }} />
@@ -338,9 +334,6 @@ export default function Home() {
                         </div>
                       </div>
                     </div>
-                    <div className="finish">{formatThaiDate(d.finish)}</div>
-                    <div className="money">{d.budget.toFixed(2)}</div>
-                    <div className="money spent">{d.spent.toFixed(2)}</div>
                   </div>
                 })}
               </div>
