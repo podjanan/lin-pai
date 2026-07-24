@@ -61,10 +61,6 @@ const formatThaiDate = (value: string) => {
   if (!isIsoDate(value)) return "-";
   return new Intl.DateTimeFormat("th-TH", { day: "numeric", month: "short", year: "2-digit" }).format(new Date(`${value}T00:00:00`));
 };
-const dateAtProgress = (progress: number) => {
-  const timestamp = reportStart + (reportEnd - reportStart) * (clamp(progress) / 100);
-  return new Date(timestamp).toISOString().slice(0, 10);
-};
 const workDurationDays = (start: string, finish: string) => {
   if (!isIsoDate(start) || !isIsoDate(finish)) return 0;
   const startTime = new Date(`${start}T00:00:00Z`).getTime();
@@ -274,12 +270,11 @@ export default function Home() {
               </div>
               <div className="table-head"><span>แผนก</span><span>ความคืบหน้างานและงบประมาณ</span></div>
               <div className="timeline">
-                <div className="overall">
-                  <span>%งานซ่อมสะสมรวมทุกแผนก</span>
-                  <strong>{totals.progress}%</strong>
-                  <small>ประมาณ {formatThaiDate(dateAtProgress(totals.progress))}</small>
-                </div>
                 <div className="timeline-axis">
+                  <div className="overall" style={{ left: `${totals.progress}%` }}>
+                    <span>%งานซ่อมสะสมรวมทุกแผนก</span>
+                    <strong>{totals.progress}%</strong>
+                  </div>
                   {reportMonths.map((month) => (
                     <div key={month.date} className="tick" style={{ left: `${datePosition(month.date)}%` }}><b>{month.label}</b><i /></div>
                   ))}
@@ -305,11 +300,11 @@ export default function Home() {
                           <div className="work-stack" style={{ left: `${schedule.left}%`, width: `${schedule.width}%` }}>
                             <div className="work-bar-row plan-row">
                               <span style={{ width: `${clamp(d.plan)}%` }} />
-                              <b style={{ left: `${clamp(d.plan)}%` }}>งานตามแผน {clamp(d.plan)}%</b>
+                              <b style={{ left: `${clamp(d.plan)}%` }}>แผน {clamp(d.plan)}%</b>
                             </div>
                             <div className="work-bar-row actual-row">
                               <span style={{ width: `${clamp(d.actual)}%` }} />
-                              <b style={{ left: `${clamp(d.actual)}%` }}>งานที่เกิดจริง {clamp(d.actual)}%</b>
+                              <b style={{ left: `${clamp(d.actual)}%` }}>เกิดจริง {clamp(d.actual)}%</b>
                             </div>
                             <i className="finish-mark">
                               <b>คาดว่าเสร็จ {formatThaiDate(d.finish)}</b>
@@ -328,7 +323,7 @@ export default function Home() {
                               className={`budget-readout${spentPercent > 65 ? " align-left" : ""}`}
                               style={{ left: `${budgetPercent * spentPercent / 100}%` }}
                             >
-                              ใช้จริง {Math.round(spentPercent)}% · ตั้ง {d.budget.toFixed(2)} · ใช้จริง {d.spent.toFixed(2)} ลบ.
+                              เกิดจริง {d.spent.toFixed(2)} ลบ. เป้า {d.budget.toFixed(2)} ลบ.
                             </div>
                           </div>
                         </div>
